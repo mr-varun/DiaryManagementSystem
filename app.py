@@ -107,14 +107,57 @@ def init_db():
     diary_cols = {row[1] for row in db.execute("PRAGMA table_info(diaries)")}
     if "image" not in diary_cols:
         db.execute("ALTER TABLE diaries ADD COLUMN image TEXT DEFAULT ''")
-    if not db.execute("SELECT 1 FROM admins").fetchone():
+    fresh = not db.execute("SELECT 1 FROM admins").fetchone()
+    if fresh:
         db.execute("INSERT INTO admins (username, password) VALUES (?, ?)",
                    ("admin", generate_password_hash("admin123")))
     if not db.execute("SELECT 1 FROM categories").fetchone():
         for name in ["Personal", "Work", "Travel", "Study", "Health", "Family"]:
             db.execute("INSERT INTO categories (name) VALUES (?)", (name,))
+    if fresh:
+        seed_demo_user(db)
     db.commit()
     db.close()
+
+
+DEMO_EMAIL = "prajwal@demo.com"
+
+
+def seed_demo_user(db):
+    """Demo user Prajwal (password prajwal123) with sample entries. Made only once."""
+    if db.execute("SELECT 1 FROM users WHERE email=?", (DEMO_EMAIL,)).fetchone():
+        return
+    stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    uid = db.execute("""INSERT INTO users (name, email, password, security_answer, bio, created_at)
+                        VALUES (?,?,?,?,?,?)""",
+                     ("Prajwal", DEMO_EMAIL, generate_password_hash("prajwal123"),
+                      generate_password_hash("dosa"), "Demo account for the project show.",
+                      stamp)).lastrowid
+    cat = {r[1]: r[0] for r in db.execute("SELECT id, name FROM categories")}
+    today = date.today()
+    samples = [  # (days ago, title, mood, category, favourite, text)
+        (0, "Project demo day", "Excited", "Study", 1,
+         "Today I showed my Diary Management System in college. Everyone liked the mood tracker!"),
+        (1, "Evening walk", "Calm", "Health", 0,
+         "Went for a 30 minute walk after dinner. The weather was cool and quiet."),
+        (2, "Lab exam practice", "Anxious", "Study", 0,
+         "Practised Flask routes and SQL queries for the lab exam. Still need to revise joins."),
+        (4, "Family dinner", "Happy", "Family", 1,
+         "Had dinner with the whole family. Mom made my favourite dosa."),
+        (6, "Long day", "Tired", "Work", 0,
+         "Too many assignments today. Going to sleep early."),
+    ]
+    for days_ago, title, mood, category, fav, text in samples:
+        db.execute("""INSERT INTO diaries (user_id, title, content, mood, category_id, entry_date,
+                      is_favourite, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)""",
+                   (uid, title, text, mood, cat.get(category),
+                    (today - timedelta(days=days_ago)).isoformat(), fav, stamp, stamp))
+    for days_ahead, title, when in [(0, "Submit project report", "17:00"),
+                                     (3, "Lab exam", "10:00"),
+                                     (10, "Friend's birthday", "")]:
+        db.execute("""INSERT INTO reminders (user_id, title, event_date, event_time)
+                      VALUES (?,?,?,?)""",
+                   (uid, title, (today + timedelta(days=days_ahead)).isoformat(), when))
 
 
 def log(actor, action):

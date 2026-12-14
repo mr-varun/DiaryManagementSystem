@@ -95,7 +95,20 @@ Open your browser (Chrome / Edge) and go to:
 --------------------------------------------------------------
 STEP 8 - LOGIN AS A USER
 --------------------------------------------------------------
-There is no user at the start. Create one first:
+A) DEMO USER (ready to use)
+
+   A demo user is created on its own the first time you run
+   the project. Click "Login" and use:
+
+       Email    : prajwal@demo.com
+       Password : prajwal123
+       Security answer (for "Forgot password") : dosa
+
+   The demo user already has 5 sample diary entries (with
+   moods and favourites) and 3 reminders, so every page has
+   something to show.
+
+B) YOUR OWN USER
 
 1. Click "Register" (top right).
 2. Fill in:
@@ -177,4 +190,13 @@ Forgot the user password
 Want to start again with empty data
    -> Stop the project (Ctrl + C), delete the file diary.db,
       then run  python app.py  again. All users and entries
-      are removed. The admin (admin / admin123) is created again.
+      are removed. The admin (admin / admin123) and the demo
+      user (prajwal@demo.com / prajwal123) are created again.
+
+--------------------------------------------------------------
+ALL LOGINS - QUICK LIST
+--------------------------------------------------------------
+   Who         Page                                Login
+   ----------  ----------------------------------  ------------------------------
+   Demo user   http://127.0.0.1:5000/login         prajwal@demo.com / prajwal123
+   Admin       http://127.0.0.1:5000/admin/login   admin / admin123
