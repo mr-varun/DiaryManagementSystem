@@ -75,11 +75,18 @@ This installs Flask and Werkzeug.
 --------------------------------------------------------------
 STEP 6 - RUN THE PROJECT
 --------------------------------------------------------------
+EASY WAY (Windows): double-click  run.bat
+   The first time it creates the venv and installs the packages
+   (steps 3 to 5) by itself, then starts the website and opens
+   the browser. The next times it only checks them and starts.
+   If you use run.bat you can skip to STEP 8.
+
+MANUAL WAY:
        python app.py
 
 You should see:
 
-       * Running on http://127.0.0.1:5000
+       * Running on http://127.0.0.1:2005
 
 Keep this window open while you use the website.
 
@@ -89,7 +96,7 @@ STEP 7 - OPEN THE WEBSITE
 --------------------------------------------------------------
 Open your browser (Chrome / Edge) and go to:
 
-       http://127.0.0.1:5000
+       http://127.0.0.1:2005
 
 
 --------------------------------------------------------------
@@ -133,7 +140,7 @@ The admin has a SEPARATE login page.
 
 1. Click the dark "Admin" button (top right), or open:
 
-       http://127.0.0.1:5000/admin/login
+       http://127.0.0.1:2005/admin/login
 
 2. Login with:
 
@@ -157,11 +164,14 @@ In the Command Prompt window press  Ctrl + C
 --------------------------------------------------------------
 NEXT TIME (QUICK START)
 --------------------------------------------------------------
+Double-click  run.bat
+
+or by hand:
        cd DiaryManagementSystem
        venv\Scripts\activate
        python app.py
 
-Then open http://127.0.0.1:5000
+Then open http://127.0.0.1:2005
 
 
 --------------------------------------------------------------
@@ -175,7 +185,7 @@ PROBLEMS AND FIXES
    -> The virtual environment is not active, or step 5 was
       skipped. Do step 4, then step 5 again.
 
-"Address already in use" / port 5000 busy
+"Address already in use" / port 2005 busy
    -> The project is already running in another window.
       Close that window, or use the site that is already open.
 
@@ -198,5 +208,5 @@ ALL LOGINS - QUICK LIST
 --------------------------------------------------------------
    Who         Page                                Login
    ----------  ----------------------------------  ------------------------------
-   Demo user   http://127.0.0.1:5000/login         prajwal@demo.com / prajwal123
-   Admin       http://127.0.0.1:5000/admin/login   admin / admin123
+   Demo user   http://127.0.0.1:2005/login         prajwal@demo.com / prajwal123
+   Admin       http://127.0.0.1:2005/admin/login   admin / admin123

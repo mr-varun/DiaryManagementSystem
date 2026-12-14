@@ -1,6 +1,6 @@
 """
 Diary Management System - Flask + SQLite
-Run:  pip install flask   then   python app.py   ->  http://127.0.0.1:5000
+Run:  pip install flask   then   python app.py   ->  http://127.0.0.1:2005
 Default admin:  username = admin   password = admin123
 """
 import math
@@ -24,6 +24,7 @@ DB_PATH = os.path.join(BASE_DIR, "diary.db")
 UPLOAD_DIR = os.path.join(BASE_DIR, "static", "images", "uploads")
 ALLOWED_IMAGES = {"png", "jpg", "jpeg", "gif", "webp"}
 PER_PAGE = 9
+PORT = 2005                                   # website: http://127.0.0.1:2005
 
 MOODS = {"Happy": "😊", "Excited": "🤩", "Calm": "😌", "Sad": "😢",
          "Angry": "😠", "Anxious": "😟", "Tired": "😴"}
@@ -784,6 +785,13 @@ def clear_logs():
     return redirect(url_for("activity_logs"))
 
 
+@app.route("/favicon.ico")
+def favicon():
+    # Browsers ask for /favicon.ico on their own; answer with the SVG icon
+    # (otherwise the 404 handler would show "Page not found" on the next page).
+    return app.send_static_file("images/favicon.svg")
+
+
 @app.errorhandler(413)
 def too_large(_e):
     flash("Photo is too big. Maximum size is 5 MB.", "danger")
@@ -799,4 +807,4 @@ def not_found(_e):
 init_db()
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(port=PORT, debug=True)
