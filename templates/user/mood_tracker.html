@@ -26,6 +26,19 @@
     </section>
 
     <section class="panel">
+        <h2>Entries per month (last 6 months)</h2>
+        <div class="month-chart">
+            {% for m in monthly %}
+                <div class="month-col">
+                    <small>{{ m.count }}</small>
+                    <div class="month-bar" style="height: {{ m.percent }}%"></div>
+                    <span>{{ m.month }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="panel">
         <h2>Mood history (last 30 entries)</h2>
         <div class="mood-history">
             {% for h in history %}

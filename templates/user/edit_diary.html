@@ -4,7 +4,7 @@
 {% block css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}">{% endblock %}
 {% block content %}
 <h1>✏️ Edit Diary Entry</h1>
-<form method="post" class="panel form validate" id="diaryForm">
+<form method="post" class="panel form validate" id="diaryForm" enctype="multipart/form-data">
     <label>Title</label>
     <input type="text" name="title" maxlength="150" value="{{ entry.title }}" required>
 
@@ -34,6 +34,15 @@
 
     <label>Write your diary <small class="muted" id="charCount"></small></label>
     <textarea name="content" id="content" rows="10" required>{{ entry.content }}</textarea>
+
+    <label>Photo (optional, max 5 MB)</label>
+    {% if entry.image %}
+        <img class="image-preview" src="{{ url_for('static', filename='images/uploads/' ~ entry.image) }}" alt="photo">
+        <label class="check"><input type="checkbox" name="remove_image"> Remove this photo</label>
+    {% else %}
+        <img class="image-preview hidden" alt="preview">
+    {% endif %}
+    <input type="file" name="image" accept="image/*" class="image-input">
 
     <label class="check"><input type="checkbox" name="is_favourite" {{ 'checked' if entry.is_favourite }}> Favourite ⭐</label>
 

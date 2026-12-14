@@ -39,6 +39,25 @@
     </form>
 </div>
 
+<div class="two-col">
+    <form method="post" class="panel form">
+        <h2>⚙️ Settings</h2>
+        <input type="hidden" name="action" value="settings">
+        <label>Theme</label>
+        <select name="theme">
+            <option value="light">☀️ Light</option>
+            <option value="dark" {{ 'selected' if user.theme == 'dark' }}>🌙 Dark</option>
+        </select>
+        <button class="btn">Save Settings</button>
+    </form>
+
+    <section class="panel">
+        <h2>📥 Export my diary</h2>
+        <p class="muted">Download all your entries as one text file (backup or print).</p>
+        <a class="btn" href="{{ url_for('export_diary') }}">Download .txt</a>
+    </section>
+</div>
+
 <form method="post" class="panel form danger-zone confirm" data-msg="Delete your account and ALL diary entries?">
     <h2>Delete account</h2>
     <p class="muted">This removes your account, all entries and reminders. It cannot be undone.</p>

@@ -4,7 +4,7 @@
 {% block css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}">{% endblock %}
 {% block content %}
 <h1>✏️ New Diary Entry</h1>
-<form method="post" class="panel form validate" id="diaryForm">
+<form method="post" class="panel form validate" id="diaryForm" enctype="multipart/form-data">
     <label>Title</label>
     <input type="text" name="title" maxlength="150" required>
 
@@ -31,6 +31,10 @@
 
     <label>Write your diary <small class="muted" id="charCount">0 characters</small></label>
     <textarea name="content" id="content" rows="10" required></textarea>
+
+    <label>Add a photo (optional, max 5 MB)</label>
+    <input type="file" name="image" accept="image/*" class="image-input">
+    <img class="image-preview hidden" alt="preview">
 
     <label class="check"><input type="checkbox" name="is_favourite"> Add to favourites ⭐</label>
 

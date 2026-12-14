@@ -12,6 +12,9 @@
     </div>
     <h1>{{ entry.title }} {% if entry.is_favourite %}⭐{% endif %}</h1>
     <span class="badge">{{ entry.category or 'No category' }}</span>
+    {% if entry.image %}
+        <img class="diary-photo" src="{{ url_for('static', filename='images/uploads/' ~ entry.image) }}" alt="photo">
+    {% endif %}
     <div class="diary-text">{{ entry.content }}</div>
     <p class="muted small">Created: {{ entry.created_at }} · Last updated: {{ entry.updated_at }}</p>
 

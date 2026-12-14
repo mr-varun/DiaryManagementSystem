@@ -10,6 +10,15 @@
     </form>
 </div>
 
+<section class="panel">
+    <h2>System info</h2>
+    <div class="info-grid">
+        {% for key, value in info.items() %}
+            <div><small class="muted">{{ key }}</small><b>{{ value }}</b></div>
+        {% endfor %}
+    </div>
+</section>
+
 <form method="get" class="panel filter-bar">
     <input type="text" name="q" value="{{ q }}" placeholder="🔍 Search user or action...">
     <button class="btn">Search</button>

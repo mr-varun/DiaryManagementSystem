@@ -19,3 +19,7 @@
 @media (max-width: 800px) {
     .panel { overflow-x: auto; }
 }
+
+/* System info */
+.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.info-grid div { background: var(--bg); padding: 12px; border-radius: 8px; display: flex; flex-direction: column; gap: 4px; }

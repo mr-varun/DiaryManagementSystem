@@ -143,3 +143,17 @@ label { display: block; margin: 12px 0 6px; font-weight: 600; font-size: .9rem; 
 @media print {
     .navbar, .sidebar, .footer, .form-actions, .link { display: none !important; }
 }
+
+/* Pagination */
+.pagination { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 24px 0; }
+.pagination a { padding: 6px 12px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); }
+.pagination a.current { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* ===== Dark mode (Profile > Settings) ===== */
+body.dark { --bg: #1e1f26; --card: #2a2b35; --text: #ecf0f1; --muted: #a4a9b6; --border: #3b3d4a; }
+body.dark input, body.dark select, body.dark textarea { background: #22232b; color: var(--text); }
+body.dark .sidebar a.active, body.dark .btn-light, body.dark .badge,
+body.dark .quick-links a:hover { background: #3a3560; color: #cfc8ff; }
+body.dark .mood-picker input:checked + span { background: #3a3560; }
+body.dark .reminder-row.today { background: #3b3324; }
+body.dark .modal-box { background: var(--card); }

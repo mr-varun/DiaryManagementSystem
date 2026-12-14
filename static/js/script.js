@@ -58,7 +58,23 @@ document.addEventListener("DOMContentLoaded", function () {
         update();
     }
 
-    // 6. Admin: edit a category in the same form
+    // 6. Show a preview of the chosen photo before saving
+    document.querySelectorAll(".image-input").forEach(function (input) {
+        input.addEventListener("change", function () {
+            var preview = input.form.querySelector(".image-preview");
+            var file = input.files[0];
+            if (!preview || !file) return;
+            if (file.size > 5 * 1024 * 1024) {
+                alert("Photo is too big. Maximum size is 5 MB.");
+                input.value = "";
+                return;
+            }
+            preview.src = URL.createObjectURL(file);
+            preview.classList.remove("hidden");
+        });
+    });
+
+    // 7. Admin: edit a category in the same form
     var catForm = document.getElementById("categoryForm");
     if (catForm) {
         var catId = document.getElementById("catId");

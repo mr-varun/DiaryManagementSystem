@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% block css %}{% endblock %}
 </head>
-<body>
+<body class="{{ 'dark' if theme == 'dark' and user_name }}">
     {% include "components/navbar.html" %}
 
     {% if sidebar %}
@@ -32,7 +32,8 @@
     {% include "components/footer.html" %}
     {% include "components/modal.html" %}
 
-    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <!-- validation.js first, so a form with errors never opens the confirm box -->
     <script src="{{ url_for('static', filename='js/validation.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>

@@ -4,6 +4,11 @@
         <span class="card-date">📅 {{ entry.entry_date }}</span>
         {% if entry.mood %}<span class="mood-tag">{{ MOODS.get(entry.mood, '') }} {{ entry.mood }}</span>{% endif %}
     </div>
+    {% if entry.image %}
+        <a href="{{ url_for('diary_details', entry_id=entry.id) }}">
+            <img class="card-img" src="{{ url_for('static', filename='images/uploads/' ~ entry.image) }}" alt="photo">
+        </a>
+    {% endif %}
     <h3><a href="{{ url_for('diary_details', entry_id=entry.id) }}">{{ entry.title }}</a></h3>
     <p class="card-text">{{ entry.content[:140] }}{% if entry.content|length > 140 %}...{% endif %}</p>
     <div class="card-bottom">

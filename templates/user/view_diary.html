@@ -33,7 +33,7 @@
     <a class="btn btn-light" href="{{ url_for('view_diary') }}">Clear</a>
 </form>
 
-<p class="muted">{{ entries|length }} entr{{ 'y' if entries|length == 1 else 'ies' }} found</p>
+<p class="muted">{{ total }} entr{{ 'y' if total == 1 else 'ies' }} found{% if pages > 1 %} · page {{ page }} of {{ pages }}{% endif %}</p>
 
 <div class="card-grid">
     {% for entry in entries %}
@@ -42,4 +42,14 @@
         <p class="empty">No diary entries found.</p>
     {% endfor %}
 </div>
+
+{% if pages > 1 %}
+<div class="pagination">
+    {% if page > 1 %}<a href="{{ url_for('view_diary', page=page - 1, **filters) }}">« Prev</a>{% endif %}
+    {% for p in range(1, pages + 1) %}
+        <a href="{{ url_for('view_diary', page=p, **filters) }}" class="{{ 'current' if p == page }}">{{ p }}</a>
+    {% endfor %}
+    {% if page < pages %}<a href="{{ url_for('view_diary', page=page + 1, **filters) }}">Next »</a>{% endif %}
+</div>
+{% endif %}
 {% endblock %}
