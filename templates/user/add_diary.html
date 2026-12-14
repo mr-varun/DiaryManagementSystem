@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% set sidebar = 'user' %}{% set active = 'add' %}
+{% block title %}Add Diary{% endblock %}
+{% block css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}">{% endblock %}
+{% block content %}
+<h1>✏️ New Diary Entry</h1>
+<form method="post" class="panel form validate" id="diaryForm">
+    <label>Title</label>
+    <input type="text" name="title" maxlength="150" required>
+
+    <div class="row">
+        <div>
+            <label>Date</label>
+            <input type="date" name="entry_date" value="{{ today }}" required>
+        </div>
+        <div>
+            <label>Category</label>
+            <select name="category_id">
+                <option value="">-- None --</option>
+                {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <label>How do you feel?</label>
+    <div class="mood-picker">
+        {% for mood, emoji in MOODS.items() %}
+            <label><input type="radio" name="mood" value="{{ mood }}"><span>{{ emoji }}<br>{{ mood }}</span></label>
+        {% endfor %}
+    </div>
+
+    <label>Write your diary <small class="muted" id="charCount">0 characters</small></label>
+    <textarea name="content" id="content" rows="10" required></textarea>
+
+    <label class="check"><input type="checkbox" name="is_favourite"> Add to favourites ⭐</label>
+
+    <div class="form-actions">
+        <button class="btn">Save Entry</button>
+        <a class="btn btn-light" href="{{ url_for('view_diary') }}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

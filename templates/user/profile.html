@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% set sidebar = 'user' %}{% set active = 'profile' %}
+{% block title %}Profile{% endblock %}
+{% block css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}">{% endblock %}
+{% block content %}
+<h1>👤 Profile &amp; Settings</h1>
+
+<div class="panel profile-head">
+    <div class="avatar">{{ user.name[0]|upper }}</div>
+    <div>
+        <h2>{{ user.name }}</h2>
+        <p class="muted">{{ user.email }} · Member since {{ user.created_at[:10] }} · {{ count }} entries</p>
+    </div>
+</div>
+
+<div class="two-col">
+    <form method="post" class="panel form validate">
+        <h2>Edit profile</h2>
+        <input type="hidden" name="action" value="update">
+        <label>Name</label>
+        <input type="text" name="name" value="{{ user.name }}" required>
+        <label>Email</label>
+        <input type="email" name="email" value="{{ user.email }}" required>
+        <label>About me</label>
+        <textarea name="bio" rows="3">{{ user.bio }}</textarea>
+        <button class="btn">Save Profile</button>
+    </form>
+
+    <form method="post" class="panel form validate" id="passwordForm">
+        <h2>Change password</h2>
+        <input type="hidden" name="action" value="password">
+        <label>Current password</label>
+        <input type="password" name="current_password" required>
+        <label>New password</label>
+        <input type="password" name="new_password" id="password" minlength="6" required>
+        <label>Confirm new password</label>
+        <input type="password" name="confirm_password" id="confirm_password" required>
+        <button class="btn">Change Password</button>
+    </form>
+</div>
+
+<form method="post" class="panel form danger-zone confirm" data-msg="Delete your account and ALL diary entries?">
+    <h2>Delete account</h2>
+    <p class="muted">This removes your account, all entries and reminders. It cannot be undone.</p>
+    <input type="hidden" name="action" value="delete">
+    <label>Enter your password</label>
+    <input type="password" name="password" required>
+    <button class="btn btn-danger">Delete My Account</button>
+</form>
+{% endblock %}

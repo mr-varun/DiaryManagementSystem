@@ -1,0 +1,21 @@
+/* ===== Admin pages ===== */
+.admin-sidebar { background: #2d3436; border-right: none; }
+.admin-sidebar a { color: #dfe6e9; }
+.admin-sidebar a:hover { background: #3d4548; }
+.admin-sidebar a.active { background: #3d4548; color: #fff; border-left-color: var(--primary); }
+
+.status { padding: 3px 10px; border-radius: 12px; font-size: .78rem; font-weight: 600; text-transform: capitalize; }
+.status-active { background: #e3f9ec; color: var(--success); }
+.status-blocked { background: #fdecea; color: var(--danger); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.actions form { display: inline; }
+
+.user-details { border-top: 4px solid var(--primary); }
+.details-head { display: flex; justify-content: space-between; align-items: center; }
+.table.details th { width: 180px; }
+
+.table tr:hover td { background: #fafafe; }
+@media (max-width: 800px) {
+    .panel { overflow-x: auto; }
+}

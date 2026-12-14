@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% set sidebar = 'admin' %}{% set active = 'logs' %}
+{% block title %}Activity Logs{% endblock %}
+{% block css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>🖥️ Monitor System – Activity Logs</h1>
+    <form method="post" action="{{ url_for('clear_logs') }}" class="confirm" data-msg="Clear all activity logs?">
+        <button class="btn btn-danger">Clear Logs</button>
+    </form>
+</div>
+
+<form method="get" class="panel filter-bar">
+    <input type="text" name="q" value="{{ q }}" placeholder="🔍 Search user or action...">
+    <button class="btn">Search</button>
+    <a class="btn btn-light" href="{{ url_for('activity_logs') }}">Clear</a>
+</form>
+
+<section class="panel">
+    <p class="muted">Showing {{ logs|length }} log(s) (latest 300).</p>
+    <table class="table">
+        <tr><th>#</th><th>Time</th><th>Who</th><th>Action</th></tr>
+        {% for l in logs %}
+            <tr><td>{{ l.id }}</td><td>{{ l.created_at }}</td><td>{{ l.actor }}</td><td>{{ l.action }}</td></tr>
+        {% else %}
+            <tr><td colspan="4" class="empty">No logs found.</td></tr>
+        {% endfor %}
+    </table>
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Forgot Password' if forgot else 'Login' }}{% endblock %}
+{% block css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">{% endblock %}
+{% block page %}
+<div class="auth-box">
+    {% if forgot %}
+        <h2>Forgot Password</h2>
+        <p class="auth-sub">Answer your security question to set a new password.</p>
+        <form method="post" action="{{ url_for('forgot_password') }}" class="validate">
+            <label>Email</label>
+            <input type="email" name="email" required>
+            <label>Security answer: What is your favourite food?</label>
+            <input type="text" name="security_answer" required>
+            <label>New password</label>
+            <input type="password" name="new_password" minlength="6" required>
+            <button class="btn btn-block">Reset Password</button>
+        </form>
+        <p class="auth-link"><a href="{{ url_for('login') }}">← Back to login</a></p>
+    {% else %}
+        <h2>Login</h2>
+        <p class="auth-sub">Welcome back! Login to your diary.</p>
+        <form method="post" action="{{ url_for('login') }}" class="validate">
+            <label>Email</label>
+            <input type="email" name="email" required>
+            <label>Password</label>
+            <div class="pass-wrap">
+                <input type="password" name="password" required>
+                <button type="button" class="show-pass">👁</button>
+            </div>
+            <button class="btn btn-block">Login</button>
+        </form>
+        <p class="auth-link"><a href="{{ url_for('forgot_password') }}">Forgot password?</a></p>
+        <p class="auth-link">New user? <a href="{{ url_for('register') }}">Create an account</a></p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% set sidebar = 'user' %}{% set active = 'mood' %}
+{% block title %}Mood Tracker{% endblock %}
+{% block css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}">{% endblock %}
+{% block content %}
+<h1>😊 Mood Tracker</h1>
+
+{% if total %}
+    <div class="panel mood-summary">
+        <span class="big-emoji">{{ top.emoji }}</span>
+        <div>
+            <p>Your most common mood is <b>{{ top.mood }}</b>.</p>
+            <p class="muted">Based on {{ total }} entr{{ 'y' if total == 1 else 'ies' }} with a mood.</p>
+        </div>
+    </div>
+
+    <section class="panel">
+        <h2>Mood count</h2>
+        {% for s in stats %}
+            <div class="bar-row">
+                <span class="bar-label">{{ s.emoji }} {{ s.mood }}</span>
+                <div class="bar"><div class="bar-fill mood-{{ s.mood|lower }}" style="width: {{ s.percent }}%"></div></div>
+                <span class="bar-value">{{ s.count }} ({{ s.percent }}%)</span>
+            </div>
+        {% endfor %}
+    </section>
+
+    <section class="panel">
+        <h2>Mood history (last 30 entries)</h2>
+        <div class="mood-history">
+            {% for h in history %}
+                <a href="{{ url_for('diary_details', entry_id=h.id) }}" title="{{ h.entry_date }} - {{ h.title }}">
+                    <span>{{ MOODS.get(h.mood, '') }}</span><small>{{ h.entry_date[5:] }}</small>
+                </a>
+            {% endfor %}
+        </div>
+    </section>
+{% else %}
+    <p class="empty panel">No moods yet. Pick a mood when you <a href="{{ url_for('add_diary') }}">write an entry</a>.</p>
+{% endif %}
+{% endblock %}

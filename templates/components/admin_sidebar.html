@@ -1,0 +1,7 @@
+<aside class="sidebar admin-sidebar" id="sidebar">
+    <a href="{{ url_for('admin_dashboard') }}" class="{{ 'active' if active == 'dashboard' }}">📊 Dashboard</a>
+    <a href="{{ url_for('manage_users') }}" class="{{ 'active' if active == 'users' }}">👥 Manage Users</a>
+    <a href="{{ url_for('manage_categories') }}" class="{{ 'active' if active == 'categories' }}">🏷️ Categories</a>
+    <a href="{{ url_for('activity_logs') }}" class="{{ 'active' if active == 'logs' }}">🖥️ Monitor System</a>
+    <a href="{{ url_for('admin_logout') }}">🚪 Logout</a>
+</aside>

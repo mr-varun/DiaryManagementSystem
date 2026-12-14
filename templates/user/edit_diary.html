@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% set sidebar = 'user' %}{% set active = 'view' %}
+{% block title %}Edit Diary{% endblock %}
+{% block css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}">{% endblock %}
+{% block content %}
+<h1>✏️ Edit Diary Entry</h1>
+<form method="post" class="panel form validate" id="diaryForm">
+    <label>Title</label>
+    <input type="text" name="title" maxlength="150" value="{{ entry.title }}" required>
+
+    <div class="row">
+        <div>
+            <label>Date</label>
+            <input type="date" name="entry_date" value="{{ entry.entry_date }}" required>
+        </div>
+        <div>
+            <label>Category</label>
+            <select name="category_id">
+                <option value="">-- None --</option>
+                {% for c in categories %}
+                    <option value="{{ c.id }}" {{ 'selected' if c.id == entry.category_id }}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <label>How do you feel?</label>
+    <div class="mood-picker">
+        {% for mood, emoji in MOODS.items() %}
+            <label><input type="radio" name="mood" value="{{ mood }}" {{ 'checked' if mood == entry.mood }}>
+                <span>{{ emoji }}<br>{{ mood }}</span></label>
+        {% endfor %}
+    </div>
+
+    <label>Write your diary <small class="muted" id="charCount"></small></label>
+    <textarea name="content" id="content" rows="10" required>{{ entry.content }}</textarea>
+
+    <label class="check"><input type="checkbox" name="is_favourite" {{ 'checked' if entry.is_favourite }}> Favourite ⭐</label>
+
+    <div class="form-actions">
+        <button class="btn">Update Entry</button>
+        <a class="btn btn-light" href="{{ url_for('diary_details', entry_id=entry.id) }}">Cancel</a>
+    </div>
+</form>
+
+<form method="post" action="{{ url_for('delete_diary', entry_id=entry.id) }}"
+      class="confirm danger-zone" data-msg="Delete this entry for ever?">
+    <button class="btn btn-danger">🗑️ Delete this entry</button>
+</form>
+{% endblock %}

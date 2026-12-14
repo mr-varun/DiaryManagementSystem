@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% set sidebar = 'user' %}{% set active = 'reminders' %}
+{% block title %}Reminders{% endblock %}
+{% block css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}">{% endblock %}
+{% block content %}
+<h1>⏰ Important Events &amp; Reminders</h1>
+
+<div class="two-col">
+    <form method="post" class="panel form validate">
+        <h2>Add event</h2>
+        <label>Title</label>
+        <input type="text" name="title" placeholder="e.g. Mom's birthday" required>
+        <div class="row">
+            <div><label>Date</label><input type="date" name="event_date" value="{{ today }}" required></div>
+            <div><label>Time</label><input type="time" name="event_time"></div>
+        </div>
+        <label>Description</label>
+        <textarea name="description" rows="3"></textarea>
+        <button class="btn">Add Reminder</button>
+    </form>
+
+    <section class="panel">
+        <h2>My events</h2>
+        {% for r in items %}
+            {% set status = 'done' if r.is_done else ('today' if r.event_date == today else ('missed' if r.event_date < today else 'upcoming')) %}
+            <div class="reminder-row {{ status }}">
+                <div>
+                    <b>{{ r.title }}</b> <span class="badge badge-{{ status }}">{{ status }}</span>
+                    <small>{{ r.event_date }} {{ r.event_time }}</small>
+                    {% if r.description %}<p class="muted small">{{ r.description }}</p>{% endif %}
+                </div>
+                <div class="card-actions">
+                    <form method="post" action="{{ url_for('reminder_done', rid=r.id) }}">
+                        <button class="icon-btn" title="Mark done / not done">{{ '↩️' if r.is_done else '✅' }}</button>
+                    </form>
+                    <form method="post" action="{{ url_for('reminder_delete', rid=r.id) }}"
+                          class="confirm" data-msg="Delete reminder '{{ r.title }}'?">
+                        <button class="icon-btn" title="Delete">🗑️</button>
+                    </form>
+                </div>
+            </div>
+        {% else %}
+            <p class="empty">No reminders yet.</p>
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+<!-- Needs a variable called "entry" -->
+<div class="diary-card">
+    <div class="card-top">
+        <span class="card-date">📅 {{ entry.entry_date }}</span>
+        {% if entry.mood %}<span class="mood-tag">{{ MOODS.get(entry.mood, '') }} {{ entry.mood }}</span>{% endif %}
+    </div>
+    <h3><a href="{{ url_for('diary_details', entry_id=entry.id) }}">{{ entry.title }}</a></h3>
+    <p class="card-text">{{ entry.content[:140] }}{% if entry.content|length > 140 %}...{% endif %}</p>
+    <div class="card-bottom">
+        <span class="badge">{{ entry.category or 'No category' }}</span>
+        <div class="card-actions">
+            <form method="post" action="{{ url_for('toggle_favourite', entry_id=entry.id) }}">
+                <button class="icon-btn" title="Favourite">{{ '⭐' if entry.is_favourite else '☆' }}</button>
+            </form>
+            <a class="icon-btn" href="{{ url_for('edit_diary', entry_id=entry.id) }}" title="Edit">✏️</a>
+            <form method="post" action="{{ url_for('delete_diary', entry_id=entry.id) }}"
+                  class="confirm" data-msg="Delete '{{ entry.title }}'?">
+                <button class="icon-btn" title="Delete">🗑️</button>
+            </form>
+        </div>
+    </div>
+</div>

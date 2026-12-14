@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% set sidebar = 'user' %}{% set active = 'dashboard' %}
+{% block title %}Dashboard{% endblock %}
+{% block css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}">{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Hello, {{ user_name }} 👋</h1>
+        <p class="muted">Today is {{ today }}.
+            {% if last_mood %}Your last mood was {{ MOODS.get(last_mood, '') }} <b>{{ last_mood }}</b>.{% endif %}</p>
+    </div>
+    <a class="btn" href="{{ url_for('add_diary') }}">+ New Entry</a>
+</div>
+
+<div class="stats">
+    <div class="stat"><span>📖</span><b>{{ stats.total }}</b><small>Total entries</small></div>
+    <div class="stat"><span>📅</span><b>{{ stats.month }}</b><small>This month</small></div>
+    <div class="stat"><span>⭐</span><b>{{ stats.favourites }}</b><small>Favourites</small></div>
+    <div class="stat"><span>⏰</span><b>{{ stats.reminders }}</b><small>Open reminders</small></div>
+</div>
+
+<div class="quick-links">
+    <a href="{{ url_for('add_diary') }}">✏️ Create Diary</a>
+    <a href="{{ url_for('view_diary') }}">📖 View Diary</a>
+    <a href="{{ url_for('mood_tracker') }}">😊 Mood Tracker</a>
+    <a href="{{ url_for('reminders') }}">⏰ Reminders</a>
+</div>
+
+<div class="two-col">
+    <section class="panel">
+        <h2>Recent entries</h2>
+        {% for entry in recent %}
+            {% include "components/diary_card.html" %}
+        {% else %}
+            <p class="empty">No entries yet. <a href="{{ url_for('add_diary') }}">Write your first one!</a></p>
+        {% endfor %}
+    </section>
+
+    <section class="panel">
+        <h2>Upcoming events</h2>
+        {% for r in upcoming %}
+            <div class="reminder-row {{ 'today' if r.event_date == today }}">
+                <b>{{ r.title }}</b>
+                <small>{{ r.event_date }} {{ r.event_time }}{% if r.event_date == today %} · TODAY{% endif %}</small>
+            </div>
+        {% else %}
+            <p class="empty">No upcoming events.</p>
+        {% endfor %}
+        <a class="link" href="{{ url_for('reminders') }}">Manage reminders →</a>
+    </section>
+</div>
+{% endblock %}

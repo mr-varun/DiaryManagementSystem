@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% set sidebar = 'user' %}{% set active = 'fav' %}
+{% block title %}Favourites{% endblock %}
+{% block css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}">{% endblock %}
+{% block content %}
+<h1>⭐ Favourite Entries</h1>
+<div class="card-grid">
+    {% for entry in entries %}
+        {% include "components/diary_card.html" %}
+    {% else %}
+        <p class="empty">No favourites yet. Click ☆ on any entry to add it here.</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% set sidebar = 'admin' %}{% set active = 'dashboard' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">{% endblock %}
+{% block content %}
+<h1>📊 Admin Dashboard</h1>
+
+<div class="stats">
+    <div class="stat"><span>👥</span><b>{{ stats.users }}</b><small>Total users</small></div>
+    <div class="stat"><span>✅</span><b>{{ stats.active }}</b><small>Active users</small></div>
+    <div class="stat"><span>⛔</span><b>{{ stats.blocked }}</b><small>Blocked users</small></div>
+    <div class="stat"><span>📖</span><b>{{ stats.entries }}</b><small>Diary entries</small></div>
+    <div class="stat"><span>🏷️</span><b>{{ stats.categories }}</b><small>Categories</small></div>
+    <div class="stat"><span>⏰</span><b>{{ stats.reminders }}</b><small>Reminders</small></div>
+</div>
+
+<div class="two-col">
+    <section class="panel">
+        <h2>New users</h2>
+        <table class="table">
+            <tr><th>Name</th><th>Email</th><th>Status</th></tr>
+            {% for u in new_users %}
+                <tr>
+                    <td><a href="{{ url_for('manage_users', id=u.id) }}">{{ u.name }}</a></td>
+                    <td>{{ u.email }}</td>
+                    <td><span class="status status-{{ u.status }}">{{ u.status }}</span></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3" class="empty">No users yet.</td></tr>
+            {% endfor %}
+        </table>
+    </section>
+
+    <section class="panel">
+        <h2>Mood across all users</h2>
+        {% for m in moods %}
+            <div class="bar-row">
+                <span class="bar-label">{{ MOODS.get(m.mood, '') }} {{ m.mood }}</span>
+                <div class="bar"><div class="bar-fill" style="width: {{ (m.c * 100 / stats.entries)|round|int }}%"></div></div>
+                <span class="bar-value">{{ m.c }}</span>
+            </div>
+        {% else %}
+            <p class="empty">No mood data yet.</p>
+        {% endfor %}
+    </section>
+</div>
+
+<section class="panel">
+    <h2>Recent activity</h2>
+    <table class="table">
+        <tr><th>Time</th><th>Who</th><th>Action</th></tr>
+        {% for l in logs %}
+            <tr><td>{{ l.created_at }}</td><td>{{ l.actor }}</td><td>{{ l.action }}</td></tr>
+        {% endfor %}
+    </table>
+    <a class="link" href="{{ url_for('activity_logs') }}">See all logs →</a>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block page %}
+<section class="hero">
+    <h1>Your thoughts, safe in one place 📔</h1>
+    <p>Write daily diary entries, track your mood, save favourite memories and never miss an important event.</p>
+    <div class="hero-buttons">
+        {% if user_name %}
+            <a class="btn" href="{{ url_for('dashboard') }}">Go to Dashboard</a>
+        {% else %}
+            <a class="btn" href="{{ url_for('register') }}">Get Started</a>
+            <a class="btn btn-light" href="{{ url_for('login') }}">Login</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="features">
+    <div class="feature"><span>✏️</span><h3>Write Entries</h3><p>Create, edit and delete diary entries with date and category.</p></div>
+    <div class="feature"><span>🔍</span><h3>Search &amp; Filter</h3><p>Find any entry by word, mood, category or date.</p></div>
+    <div class="feature"><span>😊</span><h3>Mood Tracker</h3><p>See how you felt over time with a simple chart.</p></div>
+    <div class="feature"><span>⭐</span><h3>Favourites</h3><p>Mark special entries and find them fast.</p></div>
+    <div class="feature"><span>⏰</span><h3>Reminders</h3><p>Save birthdays, exams and important events.</p></div>
+    <div class="feature"><span>🔒</span><h3>Private &amp; Secure</h3><p>Passwords are hashed. Only you can see your diary.</p></div>
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">{% endblock %}
+{% block page %}
+<div class="auth-box">
+    <h2>Create Account</h2>
+    <p class="auth-sub">Start writing your diary today.</p>
+    <form method="post" action="{{ url_for('register') }}" class="validate" id="registerForm">
+        <label>Full name</label>
+        <input type="text" name="name" required>
+        <label>Email</label>
+        <input type="email" name="email" required>
+        <label>Password (min 6 characters)</label>
+        <div class="pass-wrap">
+            <input type="password" name="password" id="password" minlength="6" required>
+            <button type="button" class="show-pass">👁</button>
+        </div>
+        <label>Confirm password</label>
+        <input type="password" name="confirm_password" id="confirm_password" required>
+        <label>Security question: What is your favourite food?</label>
+        <input type="text" name="security_answer" placeholder="Used to reset your password" required>
+        <button class="btn btn-block">Register</button>
+    </form>
+    <p class="auth-link">Already have an account? <a href="{{ url_for('login') }}">Login</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% set sidebar = 'user' %}{% set active = 'view' %}
+{% block title %}My Diary{% endblock %}
+{% block css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}">{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>📖 My Diary Entries</h1>
+    <a class="btn" href="{{ url_for('add_diary') }}">+ New Entry</a>
+</div>
+
+<!-- Module 6: Search & Filter -->
+<form method="get" class="panel filter-bar" id="search">
+    <input type="text" name="q" value="{{ f.q }}" placeholder="🔍 Search title or text...">
+    <select name="mood">
+        <option value="">All moods</option>
+        {% for mood, emoji in MOODS.items() %}
+            <option value="{{ mood }}" {{ 'selected' if f.mood == mood }}>{{ emoji }} {{ mood }}</option>
+        {% endfor %}
+    </select>
+    <select name="category">
+        <option value="">All categories</option>
+        {% for c in categories %}
+            <option value="{{ c.id }}" {{ 'selected' if f.category == c.id|string }}>{{ c.name }}</option>
+        {% endfor %}
+    </select>
+    <input type="date" name="start" value="{{ f.start }}" title="From date">
+    <input type="date" name="end" value="{{ f.end }}" title="To date">
+    <select name="sort">
+        <option value="newest">Newest first</option>
+        <option value="oldest" {{ 'selected' if f.sort == 'oldest' }}>Oldest first</option>
+    </select>
+    <button class="btn">Filter</button>
+    <a class="btn btn-light" href="{{ url_for('view_diary') }}">Clear</a>
+</form>
+
+<p class="muted">{{ entries|length }} entr{{ 'y' if entries|length == 1 else 'ies' }} found</p>
+
+<div class="card-grid">
+    {% for entry in entries %}
+        {% include "components/diary_card.html" %}
+    {% else %}
+        <p class="empty">No diary entries found.</p>
+    {% endfor %}
+</div>
+{% endblock %}

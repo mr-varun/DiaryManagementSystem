@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}My Diary{% endblock %} | Diary Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block css %}{% endblock %}
+</head>
+<body>
+    {% include "components/navbar.html" %}
+
+    {% if sidebar %}
+    <div class="layout">
+        {% if sidebar == 'admin' %}
+            {% include "components/admin_sidebar.html" %}
+        {% else %}
+            {% include "components/user_sidebar.html" %}
+        {% endif %}
+        <main class="main">
+            {% include "components/flash.html" %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% else %}
+    <main class="page">
+        {% include "components/flash.html" %}
+        {% block page %}{% endblock %}
+    </main>
+    {% endif %}
+
+    {% include "components/footer.html" %}
+    {% include "components/modal.html" %}
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/validation.js') }}"></script>
+</body>
+</html>
