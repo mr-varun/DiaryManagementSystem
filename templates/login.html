@@ -6,7 +6,7 @@
     {% if forgot %}
         <h2>Forgot Password</h2>
         <p class="auth-sub">Answer your security question to set a new password.</p>
-        <form method="post" action="{{ url_for('forgot_password') }}" class="validate">
+        <form method="post" action="{{ url_for('forgot_password') }}" class="validate"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <label>Email</label>
             <input type="email" name="email" required>
             <label>Security answer: What is your favourite food?</label>
@@ -19,7 +19,7 @@
     {% else %}
         <h2>Login</h2>
         <p class="auth-sub">Welcome back! Login to your diary.</p>
-        <form method="post" action="{{ url_for('login') }}" class="validate">
+        <form method="post" action="{{ url_for('login') }}" class="validate"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <label>Email</label>
             <input type="email" name="email" required>
             <label>Password</label>

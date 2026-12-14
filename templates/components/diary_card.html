@@ -14,12 +14,12 @@
     <div class="card-bottom">
         <span class="badge">{{ entry.category or 'No category' }}</span>
         <div class="card-actions">
-            <form method="post" action="{{ url_for('toggle_favourite', entry_id=entry.id) }}">
+            <form method="post" action="{{ url_for('toggle_favourite', entry_id=entry.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button class="icon-btn" title="Favourite">{{ '⭐' if entry.is_favourite else '☆' }}</button>
             </form>
             <a class="icon-btn" href="{{ url_for('edit_diary', entry_id=entry.id) }}" title="Edit">✏️</a>
             <form method="post" action="{{ url_for('delete_diary', entry_id=entry.id) }}"
-                  class="confirm" data-msg="Delete '{{ entry.title }}'?">
+                  class="confirm" data-msg="Delete '{{ entry.title }}'?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button class="icon-btn" title="Delete">🗑️</button>
             </form>
         </div>

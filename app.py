@@ -6,6 +6,8 @@ Default admin:  username = admin   password = admin123
 import math
 import os
 import platform
+import re
+import secrets
 import sqlite3
 import uuid
 from datetime import date, datetime, timedelta
@@ -17,9 +19,28 @@ from flask import (Flask, Response, abort, flash, g, redirect, render_template,
 from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-key")
-app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024          # photo upload limit: 5 MB
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def load_secret_key():
+    """Random key made once per PC and kept in .secret_key (never in git).
+    A key that is known to others would let them fake a login cookie."""
+    if os.environ.get("SECRET_KEY"):
+        return os.environ["SECRET_KEY"]
+    path = os.path.join(BASE_DIR, ".secret_key")
+    if not os.path.exists(path):
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(secrets.token_hex(32))
+    with open(path, encoding="utf-8") as fh:
+        return fh.read().strip()
+
+
+app.secret_key = load_secret_key()
+app.config.update(
+    MAX_CONTENT_LENGTH=5 * 1024 * 1024,      # photo upload limit: 5 MB
+    SESSION_COOKIE_HTTPONLY=True,            # JavaScript cannot read the login cookie
+    SESSION_COOKIE_SAMESITE="Lax",           # other sites cannot send the cookie with POST
+)
 DB_PATH = os.path.join(BASE_DIR, "diary.db")
 UPLOAD_DIR = os.path.join(BASE_DIR, "static", "images", "uploads")
 ALLOWED_IMAGES = {"png", "jpg", "jpeg", "gif", "webp"}
@@ -207,13 +228,86 @@ def now():
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
+def who():
+    """Name used in activity logs: the user's email (unique)."""
+    return session.get("user_email") or session.get("user_name", "user")
+
+
+def safe_back(default="index"):
+    """Go back to the previous page, but only if it is on this website."""
+    ref = request.referrer or ""
+    return ref if ref.startswith(request.host_url) else url_for(default)
+
+
+# ----- checks for values that come from forms
+EMAIL_RE = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
+
+
+def valid_email(email):
+    return bool(EMAIL_RE.fullmatch(email))
+
+
+def clean_date(value, default=None):
+    """Return the date as YYYY-MM-DD, or default if it is not a real date."""
+    try:
+        return date.fromisoformat(value or "").isoformat()
+    except ValueError:
+        return default
+
+
+def clean_time(value):
+    return value if value and re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", value) else ""
+
+
+def clean_mood(value):
+    return value if value in MOODS else None
+
+
+def clean_category(value):
+    """Return the category id only if that category really exists."""
+    if value and str(value).isdigit() and \
+            query("SELECT 1 FROM categories WHERE id=?", (int(value),), one=True):
+        return int(value)
+    return None
+
+
+# ----- CSRF protection: every POST form must send the token of this session
+def csrf_token():
+    if "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_hex(16)
+    return session["csrf_token"]
+
+
+@app.before_request
+def check_csrf():
+    if request.method == "POST":
+        sent = request.form.get("csrf_token", "")
+        if not sent or not secrets.compare_digest(sent, session.get("csrf_token", "")):
+            flash("The form expired. Please try again.", "warning")
+            return redirect(safe_back())
+    return None
+
+
+@app.after_request
+def security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"   # never guess file types
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"       # no hiding the site in frames
+    return response
+
+
+IMAGE_SIGNATURES = (b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff", b"GIF87a", b"GIF89a")
+
+
 def save_image(file):
     """Save an uploaded photo in static/images/uploads and return its file name ('' if none)."""
     if not file or not file.filename:
         return ""
     ext = file.filename.rsplit(".", 1)[-1].lower() if "." in file.filename else ""
-    if ext not in ALLOWED_IMAGES:
-        flash("Photo not saved: only png, jpg, jpeg, gif or webp files are allowed.", "warning")
+    head = file.stream.read(12)
+    file.stream.seek(0)
+    real_image = head.startswith(IMAGE_SIGNATURES) or (head[:4] == b"RIFF" and head[8:12] == b"WEBP")
+    if ext not in ALLOWED_IMAGES or not real_image:
+        flash("Photo not saved: only real png, jpg, jpeg, gif or webp images are allowed.", "warning")
         return ""
     os.makedirs(UPLOAD_DIR, exist_ok=True)
     name = f"{uuid.uuid4().hex}.{ext}"
@@ -251,7 +345,7 @@ def writing_streak(uid):
 def inject_globals():
     return {"MOODS": MOODS, "today": date.today().isoformat(),
             "user_name": session.get("user_name"), "admin_name": session.get("admin_name"),
-            "theme": session.get("theme", "light")}
+            "theme": session.get("theme", "light"), "csrf_token": csrf_token}
 
 
 # ---------------------------------------------------------------- module 1: register / login
@@ -270,6 +364,8 @@ def register():
         answer = request.form["security_answer"].strip().lower()
         if not name or not email or not answer or len(password) < 6:
             flash("Fill all fields. Password must be at least 6 characters.", "danger")
+        elif not valid_email(email):
+            flash("Enter a valid email address.", "danger")
         elif password != confirm:
             flash("Passwords do not match.", "danger")
         elif query("SELECT 1 FROM users WHERE email = ?", (email,), one=True):
@@ -298,6 +394,7 @@ def login():
             session.clear()
             session["user_id"] = user["id"]
             session["user_name"] = user["name"]
+            session["user_email"] = user["email"]
             session["theme"] = user["theme"] or "light"
             log(email, "Logged in")
             flash(f"Welcome back, {user['name']}!", "success")
@@ -332,7 +429,7 @@ def forgot_password():
 @app.route("/logout")
 def logout():
     if "user_id" in session:
-        log(session.get("user_name", "user"), "Logged out")
+        log(who(), "Logged out")
     session.clear()
     flash("You have been logged out.", "info")
     return redirect(url_for("login"))
@@ -377,12 +474,12 @@ def add_diary():
         else:
             execute("""INSERT INTO diaries (user_id, title, content, mood, category_id, entry_date,
                        is_favourite, image, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)""",
-                    (session["user_id"], title, content, request.form.get("mood") or None,
-                     request.form.get("category_id") or None,
-                     request.form.get("entry_date") or date.today().isoformat(),
+                    (session["user_id"], title, content, clean_mood(request.form.get("mood")),
+                     clean_category(request.form.get("category_id")),
+                     clean_date(request.form.get("entry_date"), date.today().isoformat()),
                      1 if request.form.get("is_favourite") else 0,
                      save_image(request.files.get("image")), now(), now()))
-            log(session["user_name"], f"Added diary entry '{title}'")
+            log(who(), f"Added diary entry '{title}'")
             flash("Diary entry saved.", "success")
             return redirect(url_for("view_diary"))
     categories = query("SELECT * FROM categories ORDER BY name")
@@ -449,12 +546,12 @@ def edit_diary(entry_id):
                 image = new_image
             execute("""UPDATE diaries SET title=?, content=?, mood=?, category_id=?, entry_date=?,
                        is_favourite=?, image=?, updated_at=? WHERE id=? AND user_id=?""",
-                    (title, content, request.form.get("mood") or None,
-                     request.form.get("category_id") or None,
-                     request.form.get("entry_date") or entry["entry_date"],
+                    (title, content, clean_mood(request.form.get("mood")),
+                     clean_category(request.form.get("category_id")),
+                     clean_date(request.form.get("entry_date"), entry["entry_date"]),
                      1 if request.form.get("is_favourite") else 0, image, now(),
                      entry_id, session["user_id"]))
-            log(session["user_name"], f"Edited diary entry '{title}'")
+            log(who(), f"Edited diary entry '{title}'")
             flash("Diary entry updated.", "success")
             return redirect(url_for("diary_details", entry_id=entry_id))
     categories = query("SELECT * FROM categories ORDER BY name")
@@ -467,7 +564,7 @@ def delete_diary(entry_id):
     entry = get_entry(entry_id)
     remove_image(entry["image"])
     execute("DELETE FROM diaries WHERE id=? AND user_id=?", (entry_id, session["user_id"]))
-    log(session["user_name"], f"Deleted diary entry '{entry['title']}'")
+    log(who(), f"Deleted diary entry '{entry['title']}'")
     flash("Diary entry deleted.", "success")
     return redirect(url_for("view_diary"))
 
@@ -480,7 +577,7 @@ def toggle_favourite(entry_id):
     execute("UPDATE diaries SET is_favourite=? WHERE id=? AND user_id=?",
             (0 if entry["is_favourite"] else 1, entry_id, session["user_id"]))
     flash("Removed from favourites." if entry["is_favourite"] else "Added to favourites.", "success")
-    return redirect(request.referrer or url_for("favourites"))
+    return redirect(safe_back("favourites"))
 
 
 @app.route("/favourites")
@@ -532,15 +629,15 @@ def reminders():
     uid = session["user_id"]
     if request.method == "POST":
         title = request.form["title"].strip()
-        event_date = request.form["event_date"]
+        event_date = clean_date(request.form.get("event_date"))
         if not title or not event_date:
-            flash("Title and date are required.", "danger")
+            flash("Title and a valid date are required.", "danger")
         else:
             execute("""INSERT INTO reminders (user_id, title, description, event_date, event_time)
                        VALUES (?,?,?,?,?)""",
                     (uid, title, request.form.get("description", "").strip(), event_date,
-                     request.form.get("event_time", "")))
-            log(session["user_name"], f"Added reminder '{title}'")
+                     clean_time(request.form.get("event_time"))))
+            log(who(), f"Added reminder '{title}'")
             flash("Reminder added.", "success")
         return redirect(url_for("reminders"))
     today = date.today().isoformat()
@@ -579,12 +676,15 @@ def profile():
             other = query("SELECT 1 FROM users WHERE email=? AND id<>?", (email, uid), one=True)
             if not name or not email:
                 flash("Name and email are required.", "danger")
+            elif not valid_email(email):
+                flash("Enter a valid email address.", "danger")
             elif other:
                 flash("This email is used by another account.", "danger")
             else:
                 execute("UPDATE users SET name=?, email=?, bio=? WHERE id=?",
                         (name, email, request.form.get("bio", "").strip(), uid))
                 session["user_name"] = name
+                session["user_email"] = email
                 flash("Profile updated.", "success")
         elif action == "password":
             new = request.form["new_password"]
@@ -627,7 +727,7 @@ def export_diary():
         lines += [f"Date: {e['entry_date']}   Mood: {e['mood'] or '-'}   "
                   f"Category: {e['category'] or '-'}{'   [Favourite]' if e['is_favourite'] else ''}",
                   f"Title: {e['title']}", "", e["content"], "", "-" * 50, ""]
-    log(session["user_name"], "Exported diary")
+    log(who(), "Exported diary")
     return Response("\n".join(lines), mimetype="text/plain; charset=utf-8",
                     headers={"Content-Disposition": f"attachment; filename=my_diary_{date.today()}.txt"})
 
@@ -674,6 +774,22 @@ def admin_dashboard():
                      GROUP BY mood ORDER BY c DESC""")
     return render_template("admin/admin_dashboard.html", stats=stats, new_users=new_users,
                            logs=logs, moods=moods)
+
+
+@app.route("/admin/password", methods=["POST"])
+@admin_required
+def admin_password():
+    admin = query("SELECT * FROM admins WHERE id=?", (session["admin_id"],), one=True)
+    new = request.form.get("new_password", "")
+    if not admin or not check_password_hash(admin["password"], request.form.get("current_password", "")):
+        flash("Current admin password is wrong.", "danger")
+    elif len(new) < 6 or new != request.form.get("confirm_password"):
+        flash("New passwords must match and be at least 6 characters.", "danger")
+    else:
+        execute("UPDATE admins SET password=? WHERE id=?", (generate_password_hash(new), admin["id"]))
+        log("admin:" + admin["username"], "Changed admin password")
+        flash("Admin password changed.", "success")
+    return redirect(url_for("admin_dashboard"))
 
 
 @app.route("/admin/users")
@@ -795,11 +911,13 @@ def favicon():
 @app.errorhandler(413)
 def too_large(_e):
     flash("Photo is too big. Maximum size is 5 MB.", "danger")
-    return redirect(request.referrer or url_for("dashboard"))
+    return redirect(safe_back("dashboard"))
 
 
 @app.errorhandler(404)
 def not_found(_e):
+    if request.path.startswith("/static/"):      # missing image/css: no message on the next page
+        return "Not found", 404
     flash("Page not found.", "warning")
     return redirect(url_for("index"))
 

@@ -5,7 +5,7 @@
 <div class="auth-box">
     <h2>Create Account</h2>
     <p class="auth-sub">Start writing your diary today.</p>
-    <form method="post" action="{{ url_for('register') }}" class="validate" id="registerForm">
+    <form method="post" action="{{ url_for('register') }}" class="validate" id="registerForm"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <label>Full name</label>
         <input type="text" name="name" required>
         <label>Email</label>

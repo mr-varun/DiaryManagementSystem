@@ -5,7 +5,7 @@
 {% block content %}
 <h1>🏷️ Manage Categories</h1>
 
-<form method="post" class="panel filter-bar validate" id="categoryForm">
+<form method="post" class="panel filter-bar validate" id="categoryForm"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="id" id="catId">
     <input type="text" name="name" id="catName" placeholder="Category name" required>
     <button class="btn" id="catBtn">Add Category</button>
@@ -24,7 +24,7 @@
                 <button type="button" class="btn btn-sm btn-light edit-cat"
                         data-id="{{ c.id }}" data-name="{{ c.name }}">Edit</button>
                 <form method="post" action="{{ url_for('delete_category', cid=c.id) }}"
-                      class="confirm" data-msg="Delete category '{{ c.name }}'?">
+                      class="confirm" data-msg="Delete category '{{ c.name }}'?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button class="btn btn-sm btn-danger">Delete</button>
                 </form>
             </td>

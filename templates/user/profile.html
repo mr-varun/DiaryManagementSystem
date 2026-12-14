@@ -14,7 +14,7 @@
 </div>
 
 <div class="two-col">
-    <form method="post" class="panel form validate">
+    <form method="post" class="panel form validate"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <h2>Edit profile</h2>
         <input type="hidden" name="action" value="update">
         <label>Name</label>
@@ -26,7 +26,7 @@
         <button class="btn">Save Profile</button>
     </form>
 
-    <form method="post" class="panel form validate" id="passwordForm">
+    <form method="post" class="panel form validate" id="passwordForm"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <h2>Change password</h2>
         <input type="hidden" name="action" value="password">
         <label>Current password</label>
@@ -40,7 +40,7 @@
 </div>
 
 <div class="two-col">
-    <form method="post" class="panel form">
+    <form method="post" class="panel form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <h2>⚙️ Settings</h2>
         <input type="hidden" name="action" value="settings">
         <label>Theme</label>
@@ -58,7 +58,7 @@
     </section>
 </div>
 
-<form method="post" class="panel form danger-zone confirm" data-msg="Delete your account and ALL diary entries?">
+<form method="post" class="panel form danger-zone confirm" data-msg="Delete your account and ALL diary entries?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <h2>Delete account</h2>
     <p class="muted">This removes your account, all entries and reminders. It cannot be undone.</p>
     <input type="hidden" name="action" value="delete">

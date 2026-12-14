@@ -55,4 +55,15 @@
     </table>
     <a class="link" href="{{ url_for('activity_logs') }}">See all logs →</a>
 </section>
+
+<form method="post" action="{{ url_for('admin_password') }}" class="panel validate admin-password"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2>🔑 Change admin password</h2>
+    <p class="muted small">The default password (admin123) is written in the guide. Change it on a shared PC.</p>
+    <div class="filter-bar">
+        <input type="password" name="current_password" placeholder="Current password" required>
+        <input type="password" name="new_password" id="password" minlength="6" placeholder="New password (min 6)" required>
+        <input type="password" name="confirm_password" id="confirm_password" placeholder="Confirm new password" required>
+        <button class="btn">Change Password</button>
+    </div>
+</form>
 {% endblock %}

@@ -4,3 +4,4 @@ __pycache__/
 diary.db
 static/images/uploads/
 .env
+.secret_key

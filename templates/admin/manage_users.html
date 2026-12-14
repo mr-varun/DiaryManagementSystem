@@ -47,16 +47,16 @@
                 <a class="btn btn-sm btn-light" href="{{ url_for('manage_users', id=u.id) }}">View</a>
                 {% if u.status == 'active' %}
                     <form method="post" action="{{ url_for('user_action', uid=u.id, action='block') }}"
-                          class="confirm" data-msg="Block {{ u.name }}? They cannot login until activated.">
+                          class="confirm" data-msg="Block {{ u.name }}? They cannot login until activated."><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button class="btn btn-sm btn-warning">Block</button>
                     </form>
                 {% else %}
-                    <form method="post" action="{{ url_for('user_action', uid=u.id, action='activate') }}">
+                    <form method="post" action="{{ url_for('user_action', uid=u.id, action='activate') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button class="btn btn-sm btn-success">Activate</button>
                     </form>
                 {% endif %}
                 <form method="post" action="{{ url_for('user_action', uid=u.id, action='delete') }}"
-                      class="confirm" data-msg="Delete {{ u.name }} and ALL their diary entries?">
+                      class="confirm" data-msg="Delete {{ u.name }} and ALL their diary entries?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button class="btn btn-sm btn-danger">Delete</button>
                 </form>
             </td>

@@ -6,7 +6,7 @@
 <h1>⏰ Important Events &amp; Reminders</h1>
 
 <div class="two-col">
-    <form method="post" class="panel form validate">
+    <form method="post" class="panel form validate"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <h2>Add event</h2>
         <label>Title</label>
         <input type="text" name="title" placeholder="e.g. Mom's birthday" required>
@@ -30,11 +30,11 @@
                     {% if r.description %}<p class="muted small">{{ r.description }}</p>{% endif %}
                 </div>
                 <div class="card-actions">
-                    <form method="post" action="{{ url_for('reminder_done', rid=r.id) }}">
+                    <form method="post" action="{{ url_for('reminder_done', rid=r.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button class="icon-btn" title="Mark done / not done">{{ '↩️' if r.is_done else '✅' }}</button>
                     </form>
                     <form method="post" action="{{ url_for('reminder_delete', rid=r.id) }}"
-                          class="confirm" data-msg="Delete reminder '{{ r.title }}'?">
+                          class="confirm" data-msg="Delete reminder '{{ r.title }}'?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button class="icon-btn" title="Delete">🗑️</button>
                     </form>
                 </div>

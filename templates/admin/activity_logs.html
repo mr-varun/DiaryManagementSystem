@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-head">
     <h1>🖥️ Monitor System – Activity Logs</h1>
-    <form method="post" action="{{ url_for('clear_logs') }}" class="confirm" data-msg="Clear all activity logs?">
+    <form method="post" action="{{ url_for('clear_logs') }}" class="confirm" data-msg="Clear all activity logs?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button class="btn btn-danger">Clear Logs</button>
     </form>
 </div>

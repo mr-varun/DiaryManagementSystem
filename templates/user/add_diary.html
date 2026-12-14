@@ -4,7 +4,7 @@
 {% block css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}">{% endblock %}
 {% block content %}
 <h1>✏️ New Diary Entry</h1>
-<form method="post" class="panel form validate" id="diaryForm" enctype="multipart/form-data">
+<form method="post" class="panel form validate" id="diaryForm" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Title</label>
     <input type="text" name="title" maxlength="150" required>
 
